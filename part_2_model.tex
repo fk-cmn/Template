@@ -1,0 +1,446 @@
+\section{Task 1: Fan Vote Estimate}
+\subsection{Model Formulation for Voting Mechanisms}
+To reverse engineer the unobservable fan votes, we define two primary scoring mechanisms based on the competition rules: the Percentage-based Method and the Rank-sum Method.
+
+\begin{Definition}[Percentage-based Weighting Method]
+
+In this method, the total score of a contestant is a weighted combination of judges' scores and fan votes, typically following a 50/50 ratio. Let $S_{i,t}^{J}$ be the normalized judges' score for contestant $i$ in week $t$, and $x_{i,t}$ be the unknown percentage of fan votes. The total score $S_{i,t}^{Total}$ is defined as:$$S_{i,t}^{Total} = 0.5 \cdot S_{i,t}^{J} + 0.5 \cdot x_{i,t}$$where $\sum_{i} x_{i,t} = 1$ for each week $t$.
+\end{Definition}
+
+\begin{Definition}[Rank Method]
+Rank method converts absolute scores into ordinal rankings. Let $R_{i,t}^{J}$ be the rank of contestant $i$ based on judges' scores and $R_{i,t}^{F}$ be the rank based on fan votes. 
+
+The comprehensive rank is determined by the sum:$$RS_{i,t} = R_{i,t}^{J} + R_{i,t}^{F}$$
+
+According to the rules, a higher $RS_{i,t}$ indicates a safer position, while the contestant with the lowest $RS_{i,t}$ faces elimination.
+\end{Definition}
+
+The elimination results and the publicly announced Top-N rankings provide a set of linear inequalities that define the Solution Space for fan votes. 
+
+For a given week with $n$ contestants, if the final ranking is $P_1 > P_2 > \dots > P_n$, the fan votes $X = \{x_1, x_2, \dots, x_n\}$ must satisfy:
+
+$$\begin{cases} 
+f(S_{P_1}^J, x_{P_1}) > f(S_{P_2}^J, x_{P_2}) > \dots > f(S_{P_n}^J, x_{P_n}) \\
+\sum_{i=1}^n x_i = 1 \\
+0 \le x_i \le 1
+\end{cases}$$
+
+where $f(\cdot)$ represents the scoring function (Percentage or Rank). The existence of a non-empty solution space confirms that the fan vote distribution can be mathematically recovered from the observed outcomes.
+
+\subsection{Monte Carlo Simulation and Interval Estimation}
+
+Given the complexity of the overlapping constraints, we employ a Monte Carlo (MC) Simulation to estimate the feasible range of fan votes.
+
+Sampling: We generate $N=10^6$ Dirichlet-distributed random vectors to represent potential fan vote distributions.
+
+Filtering: Only vectors that satisfy the weekly elimination and ranking constraints are retained.
+
+Estimation: We calculate the 95\% Confidence Interval (CI) for each contestant's fan vote percentage based on the filtered samples.
+
+The width of the CI serves as a proxy for Certainty (Precision): a narrower interval implies a more constrained (certain) estimate of the fan's preference.
+
+\subsection{Consistency and Certainty Analysis}
+
+\subsubsection{Consistency}
+
+To validate our model, we perform a back-substitution (Consistency Check). By using the mean of the estimated CI as the predicted fan vote, we re-calculate the rankings and compare them with the historical data. Out of 422 data points, our model correctly predicts the outcomes for 359 cases, achieving a Consistency Rate of 85.07\%. This high rate demonstrates the model's robustness in capturing the underlying voting logic.
+
+\subsubsection{Certainty}
+
+We analyze the Certainty of our estimates by examining the width of the 95\% CI for each contestant across all weeks. 
+
+\begin{table}[H]
+    \begin{center}
+    \caption{Comparison of Estimation Certainty (Mean CI Width)}\label{table:certainty_comparison}
+    \resizebox{\textwidth}{!}
+    {\begin{tabular}{c c c c}
+    \toprule[2pt]
+    \multicolumn{4}{c}{Certainty Comparison: Eliminated vs. Surviving Contestants}\\
+    \midrule 
+    \multicolumn{1}{m{4cm}}{\centering Voting Method} 
+    &\multicolumn{1}{m{4cm}}{\centering Surviving (False)}
+    &\multicolumn{1}{m{4cm}}{\centering Eliminated (True)}
+    &\multicolumn{1}{m{4cm}}{\centering Certainty Gain (\%)}\\
+    \midrule
+    Percentage & 0.3982 & 0.0924 & 76.79\% \\
+    Rank       & 0.3405 & 0.1327 & 61.02\% \\
+    \bottomrule[2pt]
+    \end{tabular}}
+    \end{center}
+\end{table}
+\vspace{-0.5cm}
+
+% --------------------------------- 确定性对比图排版
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=.85\textwidth]{certainty_comparison.png} % 请将文件名替换为你保存的图片名
+    \captionsetup{justification=centering}
+    \caption{Distribution of CI Width for Eliminated vs. Surviving Contestants. \\ The significantly lower and tighter distribution for eliminated contestants (red) demonstrates the model's high precision in identifying candidates for exit.}
+    \label{fig:certainty_violin}
+\end{figure}
+\vspace{-0.5cm}
+
+As illustrated in Figure \ref{fig:certainty_violin}, the violin plot provides a visual confirmation of our model's performance. For contestants who were actually eliminated (True), the Confidence Interval (CI) widths are predominantly concentrated in the lower range (near 0.1), indicating an exceptionally high degree of certainty in our estimates. In contrast, surviving contestants (False) exhibit a broader and higher distribution of CI widths, reflecting a larger feasible solution space as expected. This clear separation demonstrates that our Monte Carlo simulation effectively captures the restrictive constraints imposed by elimination outcomes, thereby ensuring the reliability and precision of our fan vote estimation.
+
+%==========%
+\textbf{Examples of Theorem Environment Usage:}
+\begin{Definition}
+    A covariance matrix is a symmetric matrix that describes the covariance relationships between multiple random variables. For $n$ random variables $X_1, X_2, \ldots, X_n$, the covariance matrix $\Sigma$ is defined as:
+    \[
+    \Sigma_{ij} = \text{Cov}(X_i, X_j)
+    \]
+\end{Definition}
+
+\begin{Theorem}[Matrix Eigenvalue Decomposition]
+    For any real symmetric matrix $A$, there exists an orthogonal matrix $Q$ and a diagonal matrix $\Lambda$ such that:
+    \[
+    A = Q\Lambda Q^T
+    \]
+    where the diagonal elements of $\Lambda$ are the eigenvalues of $A$, and the column vectors of $Q$ are the eigenvectors of $A$.
+\end{Theorem}
+
+\begin{Example}[Covariance Matrix Calculation Example]
+    Consider two random variables $X$ and $Y$ with sample data:
+    \[
+    X = [1, 2, 3, 4], \quad Y = [2, 4, 6, 8]
+    \]
+    The covariance matrix is then:
+    \[
+    \Sigma = \begin{bmatrix}
+    \text{Var}(X) & \text{Cov}(X,Y) \\
+    \text{Cov}(Y,X) & \text{Var}(Y)
+    \end{bmatrix}
+    \]
+\end{Example}
+
+\begin{enumerate}[\bfseries 1.]
+    \setlength{\parsep}{0ex} %段落间距
+    \setlength{\topsep}{0ex} %列表到上下文的垂直距离
+    \setlength{\itemsep}{0ex} %条目间距
+    \item A complex line of formulas\dots
+    \begin{align}\label{eq:cov}
+        C=\left[ \begin{matrix}
+	    Cov\left( x_1,x_1 \right)&		Cov\left( x_1,x_2 \right)\\
+	    Cov\left( x_2,x_1 \right)&		Cov\left( x_2,x_2 \right)\\
+        \end{matrix} \right] ,\ \text{where\ }Cov\left( x_2,x_1 \right) =\frac{\sum_{i=1}^M{\left( x_{1}^{i}-\overline{x_1} \right) ^2}}{M-1}
+    \end{align}
+    A description of the formula\dots
+   
+    \item A complex line of formulas\dots
+    \begin{align}
+      \left[ \begin{array}{c}
+	    y_{1}^{i}\\
+	    y_{2}^{i}\\
+	    \vdots\\
+	    y_{k}^{i}\\
+        \end{array} \right] =\left[ \begin{matrix}
+	    u_{1}^{T}&		\cdots&		\left( x_{1}^{i},x_{2}^{i},x_{3}^{i},\cdots ,x_{N}^{i} \right) ^T\\
+	    u_{2}^{T}&		\cdots&		\left( x_{1}^{i},x_{2}^{i},x_{3}^{i}\cdots ,x_{N}^{i} \right) ^T\\
+	    \vdots   &		\cdots&		\vdots\\
+	    u_{k}^{T}&		\cdots&		\left( x_{1}^{i},x_{2}^{i},x_{3}^{i},\cdots ,x_{N}^{i} \right) ^T\\
+        \end{matrix} \right] 
+    \end{align}    
+    A description of the formula\dots
+    \item A complex line of formulas\dots
+    \begin{align}
+        Con=\frac{\lambda _i}{\sum_{k=1}^p{\lambda _k}},\ \left( i=1,2,\cdots ,p \right) \\
+        Con^*=\frac{\sum_{k=1}^i{\lambda _k}}{\sum_{k=1}^p{\lambda _k}},\ \left( i=1,2,\cdots ,p \right) 
+    \end{align}
+\end{enumerate}
+
+\[\frac{\text{d}x}{\text{d}y}=\frac{\text{d}x}{\text{d}z}\frac{\text{d}z}{\text{d}y}\]
+
+A description of the formula\dots.The \Cref{eq:cov} is important.
+\subsection{Layout of Figures}
+\begin{figure}[H]
+    \centering   %使用subfigure环境排版三张图也是可以的,但是需要调整图宽度 
+    \begin{subfigure}[t]{0.31\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{catsquare.jpeg}
+        \captionsetup{justification=centering}
+        \caption{Subfigure1}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.31\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{catsquare.jpeg}
+        \captionsetup{justification=centering}
+        \caption{Subfigure2}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.31\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{catsquare.jpeg}
+        \captionsetup{justification=centering}
+        \caption{Subfigure3}
+    \end{subfigure}
+	\caption{Subfigures} % 图片标题 
+\end{figure}
+\vspace{-0.5cm}
+
+\begin{figure}[H] %[H]让图片在文章中的位置就是这段代码的位置
+	\centering
+		\begin{minipage}[t]{0.32\textwidth} %并排排列图片使用\minipage{}环境,而子图排列使用\subfigure{}环境
+			\centering
+			\includegraphics[width=0.9\textwidth]{catsquare.jpeg}
+            \captionsetup{justification=centering} \caption{Left Figure}
+		\end{minipage}%
+		\begin{minipage}[t]{0.32\textwidth}
+			\centering
+			\includegraphics[width = 0.9\textwidth]{catsquare.jpeg}
+			\captionsetup{justification=centering} \caption{Middle Figure}
+		\end{minipage}%
+        \begin{minipage}[t]{0.32\textwidth}
+			\centering
+			\includegraphics[width = 0.9\textwidth]{catsquare.jpeg}
+			\captionsetup{justification=centering} \caption{Right Figure}
+		\end{minipage}%
+    \vspace{-0.5cm}
+\end{figure}
+
+
+If we use complex algorithms, we need to illustrate them using pseudo-code.
+
+\begin{algorithm}[H]
+    \caption{CAT Fusion Pseudo-code}
+    \SetAlgoLined
+    \KwIn{BIG CATS}
+    \KwOut{LITTLE CATS}
+    \emph{\textbf{Definition}: $J=Inf$  \& Create $a_{right}$ matrix to record the values of $a_1$, $a_2$ and $a_3$}\;
+    \For{$a_3 = 0 to 1(step = 0.01)$}{
+        Define the objective function:
+        $f\left( a_1 \right) =\min \left\{ \sum{\left( y-\left( a_1x_1+\left( 1-a_3-a_2 \right) x_2+a_3x_3 \right) \right)}^2 \right\} $\;
+        Using function fmincon, solve the optimization problem\;
+        When the solution is complete, return the resulting $a_1$ and $f(a_1)$\;
+        \If{$f(a_1) < J$}{
+            $J<--f(a_1)$\;
+            Update $a_{right}$ matrix\;
+        } 
+    }
+  \end{algorithm}
+\vspace{-0.5cm}
+
+\subsection{Layout of Special Tables}
+\begin{table}[H]
+    \begin{center}
+    \caption{Cute Creatures}\label{table:11}
+    \resizebox{\textwidth}{!}
+    {\begin{tabular}{c c c c}
+    \toprule[2pt]
+    \multicolumn{4}{c}{Cute Creatures on Earth}\\
+    \midrule %如果表首是单行，则可以在表第二行时再使用\multicolumn{n}{cols}{text}合并表格
+    \multicolumn{1}{m{4cm}}{\centering CAT} %此处表格过小，如果不设置行宽会导致文字变大
+    &\multicolumn{1}{m{4cm}}{\centering CAT}
+    &\multicolumn{1}{m{4cm}}{\centering CAT}
+    &\multicolumn{1}{m{4cm}}{\centering CAT}\\
+    Cat&Cat&Cat& \makecell[c]{Fat\\Cat} \\
+    Cat&Cat&Cat& Cat\\
+    Cat&Cat&Cat& Cat\\
+    Cat&Cat&Cat& Cat\\
+    \bottomrule[2pt]
+    \end{tabular}}
+    \end{center}
+\end{table}
+\vspace{-0.3cm}
+
+\newpage
+\section{Task 5: Impact Factor Analysis}
+\subsection{ The Dual-Pathway Performance-Voting System (DPPS) }
+In evaluating complex systems like Dancing with the Stars (DWTS), which integrate both professional critique and public participation, conventional single-equation regression models often fail. This failure arises because Technical Merit (expert evaluation) and Popularity (public preference) are not merely linear superpositions but are characterized by deep endogeneity and recursive feedback.
+%%%
+\subsubsection{Theoretical Framework }
+As illustrated in Figure 6, the system decouples the evaluation flow into two distinct pathways:
+\begin{itemize}
+    
+\item \textbf{Path A (The Technical Pathway):} Simulates the "elitist" scoring logic of judges, focusing on the contestant's physiological capabilities and professional background.\\
+
+\item \textbf{Path B (The Popularity Pathway):} Simulates the "emotion-driven" voting logic of the audience, governed by psychological mechanisms such as the halo effect and the sympathy mechanism.
+    
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=.60\textwidth]{task5_figure 1.png} % 请将文件名替换为你保存的图片名
+    \captionsetup{justification=centering}
+    \caption{System Overview}
+\end{figure}
+\vspace{-0.5cm}
+
+\subsubsection{Causal Flow Analysis}
+Through Path Analysis, we mapped the logical flow between variables (Figure 4). Notably, the unidirectional arrow pointing from Judge Scores to Fan Votes (the Sympathy Link) constitutes the critical bridge connecting "objective performance" with "subjective popularity."
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=.60\textwidth]{task5_figure 2.png} % 请将文件名替换为你保存的图片名
+    \captionsetup{justification=centering}
+    \caption{Path Diagram}
+\end{figure}
+\vspace{-0.5cm}
+
+
+\newpage
+\subsubsection{Mathematical Formulation via Linear Mixed-Effects Models }
+To decouple the heterogeneity between professional critique and public sentiment, we establish a recursive \textbf{Linear Mixed-Effects Model (LMM)} framework. As defined in Eq. (\ref{eq:dpps_model}), the system consists of two coupled pathways: $\mathcal{P}_A$ (Judges) and $\mathcal{P}_B$ (Fans).
+
+\begin{equation}
+\label{eq:dpps_model}
+\text{\small $ 
+\left\{
+\begin{aligned}
+\mathcal{P}_A: \quad & Y_{it}^{(J)} = \beta_0 + \beta_1 \mathrm{Age}_i + \beta_2 \mathrm{Pro}_i + \sum_{k} \alpha_k \mathbb{I}_{ik} + \underbrace{\Lambda (\mathrm{Age}_i \times \mathbb{I}_{ik})}_{\text{Interaction Effect}} + u_i + \epsilon_{it} \\
+\mathcal{P}_B: \quad & Y_{it}^{(F)} = \gamma_0 + \underbrace{\Gamma \cdot Y_{it}^{(J)}}_{\text{Recursive Link}} + \gamma_1 \mathrm{Age}_i + \gamma_2 \mathrm{Pro}_i + \sum_{k} \delta_k \mathbb{I}_{ik} + v_i + \eta_{it}\\
+\end{aligned}
+\right.
+$ }
+\end{equation}
+
+\bigskip
+
+\begin{itemize}
+    
+    \item \textbf{Variable Logic and System Dynamics}
+    
+    \begin{itemize}
+        \item \textbf{Dependent Variables ($Y_{it}$):}
+         $Y_{it}^{(J)}$ and $Y_{it}^{(F)}$ represent the standardized Judge Score and Fan Vote Share for celebrity $i$ at time $t$, respectively. Standardization ensures comparability across seasons.
+        
+        \item \textbf{The Recursive Link ($\Gamma$):} 
+        A critical innovation of our model is the inclusion of $Y_{it}^{(J)}$ as an endogenous predictor in $\mathcal{P}_B$. The coefficient $\Gamma$ quantifies the transmission mechanism—specifically, how professional judgment modulates public perception. A negative $\Gamma$ would mathematically validate the "Sympathy Effect," where low judge scores trigger compensatory fan support.
+
+        \item \textbf{Random Effects ($u_i, v_i$):} 
+        To account for unobserved individual heterogeneity (e.g.innate charisma or pre-existing fame), we introduce random intercepts $u_i, v_i \sim N(0, \sigma^2)$. This ensures that the fixed-effect coefficients purely reflect structural biases rather than individual idiosyncrasies.\\
+
+
+    \end{itemize}
+   \bigskip
+    \item \textbf{Deep Dive: The Interaction Mechanism ($\Lambda$)} \\
+     We explicitly introduce the interaction term $\Lambda (\mathrm{Age}_i \times \mathbb{I}_{ik})$ in $\mathcal{P}_A$ to capture the non-linear synergy between physiological decline and professional background.
+
+    \begin{itemize}
+        \item \textbf{Rational:} 
+        The impact of aging is not uniform. For an Athlete, aging implies a direct decline in competitive physiological function (flexibility, stamina), potentially leading to a severe penalty in technical scoring. However, for an Actor, aging may correlate with stage experience, mitigating the physical penalty.
+
+        \item \textbf{Hypothesis:} 
+        We hypothesize that $\Lambda_{\text{Athlete}} \ll 0$, indicating that judges enforce a strictly biological standard for athletes, whereas other professions enjoy a "tolerance buffer."
+    \end{itemize}
+\end{itemize}
+
+\newpage
+\subsection{Empirical Analysis of Evaluation Asymmetry}
+Based on regression results from 2,348 observations, we identified significant asymmetry in the aesthetic logic employed by judges versus fans.
+The detailed regression coefficients and significance levels for both pathways are summarized in Table 4.
+\begin{table}[htbp]
+  \centering
+  \caption{Empirical Results of the DPPS Recursive Model}
+    \begin{tabular}{lcccc}
+    \toprule
+    \multirow{2}{*}{\textbf{Independent Variables}} & \multicolumn{2}{c}{\textbf{Path A (Judges)}} & \multicolumn{2}{c}{\textbf{Path B (Fans)}} \\
+    \cmidrule(lr){2-3} \cmidrule(lr){4-5}
+    & \textbf{Coefficient} & \textbf{P-value} & \textbf{Coefficient} & \textbf{P-value} \\
+    \midrule
+    Intercept & 1.229 & <0.001 & 0.853 & <0.001 \\
+    Age (Years) & -0.035 & <0.001 & -0.018 & <0.001 \\
+    Partner Hist. Rank & 0.008 & 0.578 & \textbf{-0.042} & \textbf{0.004} \\
+    Industry: Athlete & -0.246 & 0.004 & 0.044 & 0.572 \\
+    Industry: Media & -0.289 & 0.001 & -0.199 & 0.010 \\
+    \midrule
+    \textbf{Recursive Link ($\Gamma$)} & \multicolumn{2}{c}{---} & \textbf{-0.125} & \textbf{<0.001} \\
+    \bottomrule
+    \multicolumn{5}{l}{\small Note: Standardized coefficients; $u_i, v_i$ random effects included.}
+    \end{tabular}
+\end{table}
+
+
+
+\subsubsection{Divergence in Attribute Sensitivity}
+To visually contrast this divergence, we constructed a Butterfly Chart (Figure 8). The disparity in bar lengths on the left and right sides reveals a profound evaluation gap:
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=.85\textwidth]{task5_figure 3.png} % 请将文件名替换为你保存的图片名
+    \captionsetup{justification=centering}
+    \caption{Butterfly Chart}
+\end{figure}
+\vspace{-0.5cm}
+
+
+\newpage
+\begin{description}
+    \item[The Penalty Multiplier of Physiological Decay:]
+ The negative coefficient for Age assigned by judges ($\beta_{Age} = -0.035$) is nearly double that of fans ($\gamma_{Age} = -0.018$). This mathematically confirms that professional judges are hypersensitive to physiological decline, whereas the general public maintains a more tolerant and admiring attitude toward "aging challengers."
+
+    \item[Inversion of Professional Bias: ]
+Athletes encounter significant negative suppression on the left side (Judge Path, $\beta < -0.2$) but receive positive support on the right side (Fan Path, $\gamma > 0$). This Sign Reversal reveals that "technically disadvantaged groups" often transform into "traffic-advantaged groups."
+
+\end{description}
+
+\subsubsection{Preference Profiling via Radar Visualization}
+To characterize this phenomenon from a multidimensional perspective, we plotted a Preference Radar Chart (Figure 6). The judges' preference profile exhibits a clear "inward contraction," indicating the exclusivity of their scoring standards; conversely, the fans' profile shows an "outward expansion," covering a broader range of feature dimensions.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=.65\textwidth]{task5_figure 4.png} % 请将文件名替换为你保存的图片名
+    \captionsetup{justification=centering}
+    \caption{Radar Chart}
+\end{figure}
+\vspace{-0.5cm}
+
+\subsection{Deep Exploration: Heterogeneity and Biological Interaction}
+This is the key innovation of our model. Traditional linear models assume that the impact of age is uniform across all individuals. However, by introducing interaction terms, the DPPS reveals the non-linear synergy between professional background and physiological function.
+\newpage
+We visualized this mechanism using an Interaction Effect Plot (Figure 10):
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=.75\textwidth]{task5_figure 5.png} % 请将文件名替换为你保存的图片名
+    \captionsetup{justification=centering}
+    \caption{Interaction Plot}
+\end{figure}
+\vspace{-0.5cm}
+
+As shown in Figure 7, the age decay curves for different professions exhibit significant Slope Heterogeneity:
+\begin{itemize}
+    \item The Steep Blue Trajectory (Athlete):
+    \begin{itemize}
+        \item The fitted curve for the athlete group has the steepest slope ($\Lambda_{Athlete} = -0.013$). This validates the "Physiological Dependence Hypothesis"—once athletes from competitive sports cross their physical peak, their technical performance declines much faster than that of other professions.
+        
+    \end{itemize}
+
+    \item The Flat Trajectory (Media/Actor):
+    \begin{itemize}
+        \item In contrast, the slopes for media personalities and actors are relatively flat. This suggests that in the judges' subconscious, Artistry acts as a compensatory asset, hedging against the physical decline caused by aging.
+        
+    \end{itemize}
+\end{itemize}
+
+\subsection{System Dynamics and Anomalous Case Validation}
+
+Finally, we return the perspective to the overall dynamic characteristics of the system and explain historical \textbf{outliers}.
+
+\subsubsection{The "Sympathy Link" Mechanism}
+Regression results show that the recursive coefficient $\Gamma$ is a significant -0.125 ($p < 0.001$). This negative value carries important socio-psychological implications: it represents a Negative Feedback Loop. When a contestant encounters severe criticism in the Technical Path (Path A), this "frustration signal" triggers the audience's Underdog Effect, thereby generating compensatory votes in the Popularity Path (Path B).
+
+\subsubsection{Case Study: Decoding the "Bobby Bones" Anomaly}
+To verify the robustness of the model, we fed the data of Season 27 champion, Bobby Bones, into the DPPS system. Although his technical scores were extremely low, the model successfully predicted his survival because he perfectly triggered the system's Multi-Layered Protection Mechanisms:
+
+\begin{description}
+    \item[1. Interaction Exemption:]
+ As a Media personality, he avoided the high penalty slope assigned to aging athletes.
+
+    \item[2. Sympathy Vote Leverage:]
+ His extremely low judge scores were converted into a massive popularity bonus via $\Gamma$ =-0.125.
+
+
+    \item[3. Partner Effect:]
+ A top-tier partner (High ProScore) provided an additional support base on the fan side.
+
+\end{description}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=.95\textwidth]{task5_figure 6.png} % 请将文件名替换为你保存的图片名
+    \captionsetup{justification=centering}
+    \caption{Survival Curve}
+\end{figure}
+\vspace{-0.5cm}
+
+The survival analysis curve in Figure 10 shows that although Bobby Bones' technical indicators placed him in the red "High-Risk Elimination Zone," his actual survival trajectory (yellow markers) persisted throughout the entire season. This demonstrates the superiority of the DPPS model in explaining complex social evaluation systems—it not only fits the norm but also effectively rationalizes \textbf{Black Swan events}.
